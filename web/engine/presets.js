@@ -276,7 +276,7 @@ export const PRESETS = [
   },
   {
     id: 'vowels',
-    name: 'Vowel ROM (reconstructed contents)',
+    name: 'Vowel ROM (invented contents)',
     historical: false,
     description: 'The central ROM holds vowel waveshapes for speech-like sounds (p.37); its contents are undocumented, so these five tables are INVENTED from textbook formants. Envelope clock-sync (INVENTED) articulates syllables.',
     build(m) {
