@@ -70,6 +70,7 @@ export class Machine {
     this.rearCoef = 1 - Math.exp((-2 * Math.PI * 3200) / sr);
     this.dc = [0, 0, 0, 0];
     this.quad = new Float32Array(4);
+    this.ticked = [false, false, false, false];
     this.meters = { L: 0, R: 0, quad: new Float32Array(4), clip: 0 };
     this.concertGains = this.orch.map(() => ({ fl: 0, fr: 0, rl: 0, rr: 0 }));
     this.blockCount = 0;
@@ -124,14 +125,15 @@ export class Machine {
     for (let i = 0; i < n; i++) {
       if ((this.blockCount++ & 15) === 0) this.updateSpatial();
       // --- clocks, in hierarchy order so masters precede slaves
-      const ticked = [false, false, false, false];
+      const ticked = this.ticked;
+      ticked[0] = ticked[1] = ticked[2] = ticked[3] = false;
       for (let o = 0; o < 4; o++) {
         const O = orch[o];
         let sync = !!O.pendingSync;
         O.pendingSync = false;
         for (let p = 0; p < 6; p++) {
-          const [m, s] = SLAVE_PAIRS[p];
-          if (s === o && ticked[m] && sup.slaved(p)) sync = true;
+          const pair = SLAVE_PAIRS[p];
+          if (pair[1] === o && ticked[pair[0]] && sup.slaved(p)) sync = true;
         }
         if (O.clock.advance(sync)) { ticked[o] = true; O.onTick(); }
       }

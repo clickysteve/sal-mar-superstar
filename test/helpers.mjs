@@ -29,3 +29,38 @@ export function stats(x) {
   for (const v of x) { if (v !== v) nan++; else { peak = Math.max(peak, Math.abs(v)); sum += v * v; } }
   return { peak, rms: Math.sqrt(sum / x.length), nan };
 }
+
+// Fraction of signal power at exact harmonics of f, by least-squares fit of
+// DC plus a sine and cosine at every harmonic below Nyquist. The residual is
+// inharmonic: aliasing (plus any noise). Precise to well below -80 dB.
+export function harmonicFraction(x, sr, f) {
+  const N = x.length;
+  const K = Math.floor((sr / 2 - 1) / f);
+  const P = 2 * K + 1;
+  const cols = [];
+  cols.push(new Float64Array(N).fill(1));
+  for (let k = 1; k <= K; k++) {
+    const c = new Float64Array(N), s = new Float64Array(N), om = (2 * Math.PI * k * f) / sr;
+    for (let n = 0; n < N; n++) { c[n] = Math.cos(om * n); s[n] = Math.sin(om * n); }
+    cols.push(c, s);
+  }
+  const A = Array.from({ length: P }, () => new Float64Array(P + 1));
+  for (let i = 0; i < P; i++) {
+    for (let j = i; j < P; j++) { let d = 0; const a = cols[i], b = cols[j]; for (let n = 0; n < N; n++) d += a[n] * b[n]; A[i][j] = A[j][i] = d; }
+    let d = 0; const a = cols[i]; for (let n = 0; n < N; n++) d += a[n] * x[n]; A[i][P] = d;
+  }
+  for (let i = 0; i < P; i++) { // Gauss-Jordan with partial pivoting
+    let piv = i; for (let r = i + 1; r < P; r++) if (Math.abs(A[r][i]) > Math.abs(A[piv][i])) piv = r;
+    [A[i], A[piv]] = [A[piv], A[i]];
+    for (let r = 0; r < P; r++) { if (r === i) continue; const m = A[r][i] / A[i][i]; for (let c = i; c <= P; c++) A[r][c] -= m * A[i][c]; }
+  }
+  const beta = A.map((row, i) => row[P] / row[i]);
+  let mean = 0; for (const v of x) mean += v; mean /= N;
+  let tot = 0, res = 0;
+  for (let n = 0; n < N; n++) {
+    let fit = 0; for (let i = 0; i < P; i++) fit += beta[i] * cols[i][n];
+    tot += (x[n] - mean) ** 2; res += (x[n] - fit) ** 2;
+  }
+  return 1 - res / tot;
+}
+
