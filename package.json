@@ -1,0 +1,17 @@
+{
+  "name": "forgotten-machines",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Software reconstruction of the Sal-Mar Construction (Martirano, Franco, Divilbiss, Borovec; UIUC 1969-72) as a browser instrument.",
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
+    "bench": "node tools/bench.mjs",
+    "test:browser": "node test/browser/smoke.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}
