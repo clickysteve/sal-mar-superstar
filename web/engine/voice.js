@@ -191,8 +191,10 @@ export class Voice {
     if (fc > fcMax) fc = fcMax; else if (fc < 5) fc = 5;
     if (fc !== this.fc) { this.fc = fc; this._g = Math.tan((Math.PI * fc) / sr); }
     const gg = this._g;
-    const xin = Math.tanh(1.4 * mixed) / 1.4; // limited OTA input range, APPROXIMATE
-    const y = this.svf.lp(xin, gg, 1 / this.q);
+    // OTA input non-linearity is not modelled: the thesis gives no data for it,
+    // and a memoryless saturator here would re-introduce aliasing (measured at
+    // about -35 dB for a 3 kHz square) into an otherwise band-limited path.
+    const y = this.svf.lp(mixed, gg, 1 / this.q);
     this.out = y;
 
     // --- Attenuator: 0..10 V -> 50 dB exponential, squelch (pp.53-61)

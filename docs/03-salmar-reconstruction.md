@@ -72,7 +72,7 @@ The circuit (RCA CA3046 pair in a temperature-regulated substrate, bulk-resistan
 
 *OCR note:* the scanned text garbles which input is attenuated above 9 V. The software follows the mixer transfer function on p. 38 (`vo = (w/10)·vA + (1 − w/10)·vB`): A is silent near 0 V, B near 10 V. **AUTHENTIC by transfer function.**
 
-**Data sources.** "Normally derived from a central, pseudo-random, binary number generator" (p. 36). Alternatively a "central read-only memory" holds vowel waveshapes for speech-like sounds (p. 37). The PRNG's length and clock rate are not given; the software uses a 23-bit maximal LFSR advanced once per nibble drawn, sampled at each counter step of the writing voice. **RECONSTRUCTED.** The vowel ROM's contents are not documented; the software generates five vowel tables (a, e, i, o, u) from textbook formant frequencies, quantised to 32 × 4 bits. **INVENTED** (flagged in the UI as "ROM (reconstructed)").
+**Data sources.** "Normally derived from a central, pseudo-random, binary number generator" (p. 36). Alternatively a "central read-only memory" holds vowel waveshapes for speech-like sounds (p. 37). The PRNG's length and clock rate are not given; the software uses a 23-bit maximal LFSR advanced once per nibble drawn, sampled at each counter step of the writing voice. **RECONSTRUCTED.** The vowel ROM's contents are not documented; the software generates five vowel tables (a, e, i, o, u) from textbook formant frequencies, quantised to 32 × 4 bits. **INVENTED** (flagged INV in the UI).
 
 **Band-limited rendering (DSP method).** The hardware staircase has images of the 32-sample spectrum at every multiple of 32 f, which a digital oscillator would alias badly above ~700 Hz. The software computes the exact Fourier series of the zero-order-hold staircase,
 
@@ -87,7 +87,7 @@ Write-through noise (modes 10 and 11) is generated as sample-and-hold noise at t
 ### 2.4 Programmable mixer/modulator (§2.6, pp. 38 to 41; Fig. 11)
 
 * Transfer function `vo = (w/10 V)·vA + (1 − w/10 V)·vB`, *w* from 0 to 10 V. **AUTHENTIC**
-* "A control-voltage span of 10 volts slightly overdrives the current splitter"; transitions "from linear to saturating regions occur around 1 V and 9 V respectively, and take place smoothly." **AUTHENTIC**, modelled as a smoothed clamp of `(w − 1)/8` with a 0.12-wide quadratic knee. **APPROXIMATE shape.**
+* "A control-voltage span of 10 volts slightly overdrives the current splitter"; transitions "from linear to saturating regions occur around 1 V and 9 V respectively, and take place smoothly." **AUTHENTIC**, modelled as a smoothed clamp of `(w − 1)/8` with a quadratic knee 0.12 wide (in normalised units), exactly 0 at or below 1 V and exactly 1 at or above 9 V so that a memory being written is truly silent. **APPROXIMATE shape.**
 * A second input adds a modulating signal to *w* (common-base summing transistor Q7). **AUTHENTIC**: the inter-voice coupling and sub-audio waveshape can drive it.
 * Two-quadrant multiplier: AM without carrier suppression by default; balanced modulation via the C1C2 = 11 → 01 trick. **AUTHENTIC.**
 
@@ -98,7 +98,7 @@ Write-through noise (modes 10 and 11) is generated as sample-and-hold noise at t
 * The ratio of corner to sampling frequency is **not given**. The software defaults the corner to 12 × the fundamental (0.375 × the 32f counter rate), with a perturbation input of ±4 octaves. **RECONSTRUCTED** (default ratio).
 * Removing the damping resistor makes the two-integrator filter "a programmable sine-wave oscillator with quadrature outputs" (p. 44). Not used in the voice (the smoother is low-pass only), noted for the extensions.
 
-**DSP method.** Topology-preserving-transform (zero-delay-feedback) state-variable filter, Q = 1/√2 (Butterworth, "maximally flat"), with a gentle tanh on the input to suggest the CA3080's limited linear input range. Cut-off clamped to 0.45 × sample rate. **APPROXIMATE** (no transistor-level OTA model; the thesis does not give the operating signal levels needed to calibrate one).
+**DSP method.** Topology-preserving-transform (zero-delay-feedback) state-variable filter, Q = 1/√2 (Butterworth, "maximally flat"). Cut-off clamped to 0.45 × sample rate. The OTA's limited linear input range is **not modelled**: the thesis gives no operating levels to calibrate it, and a memoryless saturator in this position was measured to put aliasing back into the band-limited path (about −35 dB on a 3 kHz pulse). **APPROXIMATE** (linear, no transistor-level OTA model).
 
 ### 2.6 Attenuator/locator (§4.1, §4.2, pp. 53 to 61; Figs. 20 to 22)
 
@@ -198,8 +198,8 @@ The Sal-Mar has eight fixed voices plus 32 percussion instruments, with **no voi
 
 **Modern mapping (RECONSTRUCTED/INVENTED, see `05-authenticity-and-uncertainties.md`):**
 * Computer keyboard / MIDI note: sets the selected orchestra's pitch window (macro MSB bits) and transposition, i.e. the operator inserts macro information. Velocity sets the loudness ceiling.
-* Number keys 1 to 4 select orchestra (time-sharing the panel).
-* MIDI CC: mixer, smoother perturbation, tempo, reverb, spatial rate.
+* Left/right arrow keys (or the A to D buttons) select the orchestra on the time-shared panel; MIDI channels 1 to 4 address orchestras A to D directly. Up/down arrows change zoom level. (Number keys are left to the keyboard's sharps.)
+* MIDI CC: 1 timbre (sub-audio mixer depth), 74 smoother perturbation, 20 tempo window, 21 spatial rate, 22 glissando depth, 23 crescendo depth, 7 master, 91 spring reverb; pitch bend adds ±2 semitones of transposition.
 * Mouse/touch: every switch on the panel; steering M/A per field.
 
 ## 9. What can and cannot be faithfully reconstructed

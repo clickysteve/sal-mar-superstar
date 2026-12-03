@@ -198,7 +198,7 @@ export const PRESETS = [
       });
       m.orch[2].perc.enabled = true;
       m.orch[2].setField('perc.mod', 7);
-      m.master = 0.8;
+      m.master = 0.6;
       m.reverbMix = 0.3;
     },
   },
