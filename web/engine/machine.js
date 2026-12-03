@@ -268,18 +268,15 @@ export class Machine {
         clock: { rate: O.clock.rate, word: O.clock.word, addr: O.clock.addr, phase: O.clock.phase, sub: O.clock.sub, mem: Array.from(O.clock.mem), ticks: O.clock.ticks },
         macro: { state: O.macro.state, div: O.macro.div, count: O.macro.count },
         fields: O.fields.map((f) => [f.id, f.get(), O.steer[f.id]]),
-        lanes: O.lanes.map((L) => Object.fromEntries(Object.entries(L).map(([k, ln]) => [k, {
-          out: ln.out, addr: ln.lastAddr ?? 0, state: ln.gen.state, rejected: ln.rejected, live: ln.live, modulus: ln.modulus,
-          taps: ln.gen.taps, mode: ln.gen.mode, mem: Array.from(ln.mem), windowOn: ln.windowOn, lo: ln.lo, hi: ln.hi,
-        }]))),
-        tempoLane: { out: O.clock.lane.out, state: O.clock.lane.gen.state, taps: O.clock.lane.gen.taps, mode: O.clock.lane.gen.mode },
+        lanes: O.lanes.map((L) => Object.fromEntries(Object.entries(L).map(([k, ln]) => [k, laneSnap(ln)]))),
+        tempoLane: laneSnap(O.clock.lane),
         vstate: O.vstate.map((v) => ({ ...v })),
         voices: O.voices.map((v) => ({
           freq: v.freq, word: v.word, edo: v.edo, w: v.wEff, g: v.mixG, gain: v.gain, fc: v.fc, level: v.level,
           loud: v.loud.value, loudTarget: v.loud.target, timbre: v.timbre.value, timbreTarget: v.timbre.target,
           mode: v.mode, source: v.source, writingA: v.wA.active, writingB: v.wB.active, writesA: v.writesA, writesB: v.writesB,
           memA: Array.from(v.memA), memB: Array.from(v.memB), phase: v.phase, gains: Array.from(v.gains),
-          modSrc: v.modSrc, modDest: v.modDest, modDepth: v.modDepth, fb: v.fb, lr: v.lr, out: v.post, K: v.K,
+          modSrc: v.modSrc, modDest: v.modDest, modDepth: v.modDepth, fb: v.fb, lr: v.lr, out: v.post, K: v.K, toleranceOn: v.toleranceOn,
         })),
         perc: O.perc ? {
           enabled: O.perc.enabled, lastHit: O.perc.lastHit, level: O.perc.level,
@@ -326,6 +323,13 @@ export class Machine {
     if (patch.extensions) enableExtensions(this, true).fromJSON(patch.extensions);
     return this;
   }
+}
+
+function laneSnap(ln) {
+  return {
+    out: ln.out, addr: ln.lastAddr ?? 0, state: ln.gen.state, rejected: ln.rejected, live: ln.live, modulus: ln.modulus,
+    taps: ln.gen.taps, mode: ln.gen.mode, mem: Array.from(ln.mem), windowOn: ln.windowOn, lo: ln.lo, hi: ln.hi,
+  };
 }
 
 function softLimit(x) {
