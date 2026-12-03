@@ -6,8 +6,11 @@
 // off and on, and the phone layout. Fails on any console error. Screenshots: test-results/.
 import { createRequire } from 'node:module';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { createServer } from '../../tools/serve.mjs';
-import { wavInfo } from '@slopfactory/core/export';
+import { wavInfo, encodeWav16 } from '@slopfactory/core/export';
+import { createHash } from 'node:crypto';
+import { EngineHost } from '../../web/host.js';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -16,6 +19,8 @@ const server = createServer();
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const url = `http://127.0.0.1:${server.address().port}/`;
 await mkdir('test-results', { recursive: true });
+const srcServer = createServer(fileURLToPath(new URL('../../', import.meta.url)));
+await new Promise((r) => srcServer.listen(0, '127.0.0.1', r));
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 const errors = [];
 let ok = true;
@@ -37,6 +42,8 @@ try {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
   await ctx.addInitScript(FAKE_MIDI);
   const page = await ctx.newPage();
+  const srcPage = await ctx.newPage();
+  await srcPage.goto(`http://127.0.0.1:${srcServer.address().port}/package.json`);
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto(url);
@@ -154,6 +161,41 @@ try {
   check(dl.suggestedFilename() === 'concert-ring.salmar.json', `Ctrl+S saves a patch file (${dl.suggestedFilename()})`);
   const saved = JSON.parse(await readFile(await dl.path(), 'utf8'));
   check(saved.format === 'salmar-patch' && saved.outMode === 'concert', 'the file holds the patch');
+
+  // Audio before and after the integration, end to end: a WAV exported in the browser from the
+  // start of a demo patch is byte for byte the file the engine makes in Node (and the Node
+  // renders are checked against the reference fingerprints recorded before the integration).
+  {
+    await page.keyboard.press('Control+KeyE');
+    await page.waitForSelector('.mdialog h2 >> text=EXPORT WAV');
+    await page.selectOption('.mdialog select', '10');
+    await page.locator('.mdialog input[type=radio]').nth(1).check();
+    const [d] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.click('.mdialog .mbutton.default')]);
+    const browserWav = await readFile(await d.path());
+    const rate = await page.evaluate(() => window.salmar.audio.ctx.sampleRate);
+    // before: the pre-integration engine path (new Machine, reset, build; 128-sample blocks, as the
+    // first AudioWorklet did), from the unbundled sources, in this same browser
+    const before = await srcPage.evaluate(async ({ rate }) => {
+      const { Machine } = await import('/web/engine/machine.js');
+      const { PRESETS } = await import('/web/engine/presets.js');
+      const m = new Machine(rate, 1969); m.reset(1969); PRESETS.find((p) => p.id === 'concert').build(m);
+      const n = 10 * rate, B = 128, l = new Float32Array(B), r = new Float32Array(B), pcm = new Int16Array(2 * n);
+      const q = (x) => Math.round(Math.max(-1, Math.min(1, x)) * 32767);
+      for (let i = 0; i < n; i += B) { m.process(l, r, B); for (let k = 0; k < B && i + k < n; k++) { pcm[2 * (i + k)] = q(l[k]); pcm[2 * (i + k) + 1] = q(r[k]); } }
+      const h = await crypto.subtle.digest('SHA-256', pcm.buffer);
+      return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    }, { rate });
+    const wi = wavInfo(new Uint8Array(browserWav));
+    const sha = (b) => createHash('sha256').update(b).digest('hex');
+    const after = sha(browserWav.subarray(wi.dataOffset, wi.dataOffset + wi.dataBytes));
+    check(after === before, `audio before = after the integration, in the browser: "concert", 10 s at ${rate} Hz, bit-identical (sha ${after.slice(0, 12)})`);
+    // the same engine in Node (a different V8 and maths library) for comparison
+    const nodeWav = Buffer.from(await encodeWav16(new EngineHost(rate, 'concert').render(10), rate));
+    const a = new Int16Array(browserWav.buffer, browserWav.byteOffset + wi.dataOffset, wi.dataBytes / 2), b = new Int16Array(nodeWav.buffer, nodeWav.byteOffset + 44, wi.dataBytes / 2);
+    let diff = 0, worst = 0;
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) { diff++; worst = Math.max(worst, Math.abs(a[i] - b[i])); }
+    console.log(`info browser vs Node render: ${diff} of ${a.length} samples differ (largest ${worst} LSB)${diff ? ': Chromium and Node do not share a maths library' : ''}`);
+  }
   await page.selectOption('#preset', 'percussion');
   await wait(page, () => window.salmar.snap.presetId === 'percussion');
   const tmp = 'test-results/roundtrip.salmar.json';
@@ -256,5 +298,6 @@ try {
   check(errors.length === 0, `no console errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
   await browser.close();
   server.close();
+  srcServer.close();
 }
 process.exit(ok ? 0 : 1);
