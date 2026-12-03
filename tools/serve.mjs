@@ -30,5 +30,5 @@ export function createServer() {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  createServer().listen(port, '127.0.0.1', () => console.log(`Sal-Mar Construction: http://localhost:${port}/`));
+  createServer().listen(port, '127.0.0.1', () => console.log(`Sal-Mar Superstar: http://localhost:${port}/`));
 }

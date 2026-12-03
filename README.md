@@ -1,8 +1,10 @@
-# Forgotten Machines: the Sal-Mar Construction
+# Sal-Mar Superstar
 
-A playable browser reconstruction of the **Sal-Mar Construction** (Salvatore Martirano with Sergio Franco, Richard Borovec and James Divilbiss, University of Illinois, 1969 to 1972): four "orchestras" of digitally programmed analogue voices, driven by shift-register sequences that rewrite other sequences, sounding through 24 loudspeakers. Martirano did not play it note by note. He steered a machine that was already playing, from a panel of 291 lit touch switches that both he and the machine's own logic could set.
+**Sal-Mar Superstar** is a playable browser reconstruction of the **Sal-Mar Construction** (Salvatore Martirano with Sergio Franco, Richard Borovec and James Divilbiss, University of Illinois, 1969 to 1972): four "orchestras" of digitally programmed analogue voices, driven by shift-register sequences that rewrite other sequences, sounding through 24 loudspeakers. Martirano did not play it note by note. He steered a machine that was already playing, from a panel of 291 lit touch switches that both he and the machine's own logic could set.
 
-It has no prior emulation that I could find. Its hardware is unusually well documented in Franco's 1974 PhD thesis, which is the primary source for everything here.
+The application is called Sal-Mar Superstar (a nod to Har Mar Superstar); the instrument it reconstructs is the Sal-Mar Construction, and the documentation uses that name whenever it means the original machine.
+
+The Sal-Mar Construction has no prior emulation that I could find. Its hardware is unusually well documented in Franco's 1974 PhD thesis, which is the primary source for everything here.
 
 This project is separate from EMMM, FMC2, CLATTER and ACXEL 12 and does not touch them.
 
