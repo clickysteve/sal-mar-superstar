@@ -6,32 +6,43 @@ The application is called Sal-Mar Superstar (a nod to Har Mar Superstar); the in
 
 The Sal-Mar Construction has no prior emulation that I could find. Its hardware is unusually well documented in Franco's 1974 PhD thesis, which is the primary source for everything here.
 
-This project is separate from EMMM, FMC2, CLATTER and ACXEL 12 and does not touch them.
+This project is separate from EMMM, FMC2, CLATTER and ACXEL 12 and does not touch them. It shares their look and Slop Factory Core.
 
 ## Quick start
 
-Requirements: Node 18 or later and a current desktop browser (Chrome or Edge tested; Firefox and Safari expected to work, see `docs/06-validation.md`). No dependencies to install.
+Requirements: Node 18 or later and a current browser (Chrome or Edge tested; Firefox and Safari expected to work, see `docs/06-validation.md`).
 
 ```bash
-npm start
+npm install
+npm run dev
 ```
 
-Then open <http://localhost:8173/> and press **Power on**.
+Then open the address Vite prints (<http://localhost:5244/>) and press **Power On**. `npm run build` makes a static copy in `dist/` that runs from any web server (`npm run serve` serves it locally).
+
+It looks and behaves like the other Slop Factory instruments (EMMM's 1-bit windows, menus, palettes and keys); `docs/08-slop-factory-integration.md` describes what that involved.
 
 ## How to play it
 
-The instrument plays itself. You give it *macro information*.
+The instrument plays itself. You steer it. The first visit opens a short introduction (Help ▸ Introduction, ⌥I, any time).
 
-* **Notes** (computer keyboard rows `Z S X D C V G B H N J M ,` and `Q 2 W 3 E R 5 T 6 Y 7 U I`, or MIDI) transpose the orchestra on the panel and restart its phrase. `[` and `]` shift the octave.
-* **Left/right arrows** (or A to D) choose the orchestra: the panel is time-shared, as on the original.
-* **Up/down arrows** move between four zoom levels: **Supervisor** (the whole machine, clocks, slaving, the 24-speaker ring), **Orchestra** (the touch-switch panel), **Sequence** (the shift registers and recirculating memories, with a live state graph) and **Sound** (each voice's signal chain). See `docs/04-interface.md`.
+* **Steering keys** (computer keyboard rows `Z S X D C V G B H N J M ,` and `Q 2 W 3 E R 5 T 6 Y 7 U I`, or MIDI notes) give the orchestra on the panel *macro information*: they transpose it and restart its phrase. They do not play notes. `[` and `]` shift the octave.
+* **← →** (or the A to D buttons in the toolbar) choose the orchestra: the panel is time-shared, as on the original.
+* **↑ ↓** move between the four levels: **Supervisor** (the whole machine, clocks, slaving, the 24-speaker ring), **Orchestra** (the touch-switch panel), **Sequence** (the shift registers and recirculating memories, with a live state graph) and **Sound** (each voice's signal chain). See `docs/04-interface.md`.
 * **Lamps**: click a lamp to flip that bit. Each field has an **M/A** switch: M, you set it; A, the orchestra's macro generator rewrites it on its own ticks.
 * **Draw** on waveshape memories, the clock's sub-audio waveshape, lane cells, or the locator square.
-* **Esc** clears key transpositions (panic).
+* **Space** switches the sound off and on (the machine keeps its place). **Esc** clears key transpositions (panic).
+* **⌘Z / ⇧⌘Z** (Ctrl on Windows and Linux) undo and redo your edits, never the machine's own changes.
+
+| Menu | What is in it |
+|---|---|
+| File | Demo patches; Open ⌘O and Save ⌘S (`.salmar.json`); Store in Browser, Stored Patches, Forget Stored Patch; Export WAV ⌘E |
+| Edit | Undo, Redo, Panic |
+| View | The four levels, the four orchestras, Interface Size (75 % to 200 %), Palette…, Full Screen ⌥↩ |
+| MIDI | Turn MIDI input on, choose the input port, the channel map, Panic |
+| Options | Experimental Extensions ⌥X, output (quad studio or 24 loudspeakers), Show Tips, Show Introduction at Start |
+| Help | Introduction ⌥I, Keyboard Shortcuts ⌥H or ?, Authenticity Labels, About |
 
 MIDI: channels 1 to 4 address orchestras A to D; other channels address the orchestra on the panel. CC 1 timbre depth, 7 master, 20 tempo window, 21 spatial rate, 22 glissando depth, 23 crescendo depth, 74 smoother perturbation, 91 spring reverb; pitch bend ±2 semitones.
-
-Patches: **Save** downloads a `.salmar.json` file, **Load** reads one, **Store** keeps a named copy in this browser.
 
 ## Demo patches
 
@@ -62,15 +73,17 @@ The full ledger, with page references, uncertainties and what would resolve them
 
 ## Experimental extensions
 
-The pink **Extensions** button opens features that never existed on the Sal-Mar and are kept apart from the historical engine: orchestras that rewrite each other's timbres by listening to each other, output-to-filter feedback, a resonant smoother, a direct-play polysynth mode, and patch morphing. See `docs/07-extensions.md`.
+**Options ▸ Experimental Extensions** (⌥X) opens a hatched strip of features that never existed on the Sal-Mar and are kept apart from the historical engine: orchestras that rewrite each other's timbres by listening to each other, output-to-filter feedback, a resonant smoother, a direct-play polysynth mode, and patch morphing. See `docs/07-extensions.md`.
 
 ## Tests and benchmarks
 
 ```bash
-npm test               # 57 tests: tuning, write modes, envelopes, aliasing, sequences, routing, stability, patches, MIDI
+npm test               # 89 tests: the engine (tuning, write modes, envelopes, aliasing, sequences, routing, stability,
+                       # patches, MIDI), reference audio, the engine host, undo, keys, files, palettes, MIDI input, WAV export
+npm run test:browser   # builds, then 53 checks in headless Chromium (needs Playwright installed)
 npm run bench          # real-time factor per patch (4 to 10x real time on one core of a 2.1 GHz Xeon)
 node tools/measure.mjs # pitch accuracy, aliasing and envelope timing tables
-npm run test:browser   # headless Chromium smoke test (needs Playwright installed)
+npm run golden         # re-record the reference audio fingerprints (only after a deliberate change to the sound)
 ```
 
 Results: `docs/06-validation.md`.
@@ -79,9 +92,13 @@ Results: `docs/06-validation.md`.
 
 ```
 web/
-  index.html, style.css, app.js     page, header, keyboard, MIDI, patches
-  worklet.js                        AudioWorklet host for the engine
-  engine/                           the instrument (plain ES modules, shared with the tests)
+  index.html, style.css, app.js     page, menus, toolbar, commands, keys, files, export
+  host.js                           EngineHost: the adapter between the shell and the engine (commands, undo)
+  worklet.js                        AudioWorklet: runs the engine through EngineHost
+  render-worker.js                  offline WAV rendering through EngineHost, encoded by Slop Factory Core
+  app/                              audio lifecycle, MIDI input, undo history, keys, preferences, palettes, scale, files
+  ui/                               the four views, window frames, menu bar, dialogs, tooltips, help
+  engine/                           the instrument (plain ES modules, shared with the tests; unchanged by the integration)
     voice.js        voice module (Fig. 3)
     wavetable.js    DAC, band-limited staircase tables, vowel ROM
     filters.js      smoother (TPT SVF), current splitter
@@ -95,9 +112,9 @@ web/
     presets.js      demo patches
     extensions.js   experimental extensions (invented)
     midi.js         MIDI and keyboard mapping
-  ui/                               the four zoom views
-test/                               node:test suites and the browser smoke test
-tools/                              server, benchmark, measurements, WAV renderer
+test/                               node:test suites, reference audio (golden/), the browser test
+tools/                              static server, benchmark, measurements, WAV renderer, reference audio
+vite.config.js                      build
 docs/
   research/01-candidates.md         19 forgotten instruments, assessed on 10 points with sources
   research/02-shortlist.md          scoring and the ranked top five
@@ -106,6 +123,8 @@ docs/
   05-authenticity-and-uncertainties.md
   06-validation.md
   07-extensions.md
+  08-slop-factory-integration.md    the family look, Core, standard behaviour, what was checked
+THIRD_PARTY_NOTICES.md              Slop Factory Core and the typefaces
 ```
 
 ## Sources
