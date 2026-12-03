@@ -5,10 +5,15 @@
   "description": "Sal-Mar Superstar: a software reconstruction of the Sal-Mar Construction (Martirano, Franco, Divilbiss, Borovec; UIUC 1969-72) as a browser instrument.",
   "type": "module",
   "scripts": {
-    "start": "node tools/serve.mjs",
+    "dev": "vite",
+    "start": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "serve": "node tools/serve.mjs",
     "test": "node --test \"test/*.test.mjs\"",
+    "test:browser": "vite build && node test/browser/smoke.mjs",
     "bench": "node tools/bench.mjs",
-    "test:browser": "node test/browser/smoke.mjs"
+    "golden": "node tools/golden.mjs --write"
   },
   "engines": {
     "node": ">=18"

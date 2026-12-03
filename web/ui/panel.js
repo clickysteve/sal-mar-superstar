@@ -1,4 +1,4 @@
-import { el, tag, Scene, OC, ON, DIM, INK, FAINT, lamp, text, fmtHz, bitsOf } from './common.js';
+import { el, tag, mwin, Scene, T, ON, AREAS, faint, fill, lamp, text, fmtHz, bitsOf } from './common.js';
 
 // ORCHESTRA zoom: the time-shared touch-switch panel (thesis pp.10-12).
 // One orchestra's switches are shown at a time; each field has a steering
@@ -15,15 +15,16 @@ export class PanelView {
   constructor(root, app) {
     this.app = app;
     this.root = root;
-    this.wrap = el('div', { class: 'panel-wrap' });
-    this.board = el('div', { class: 'switchboard', role: 'group', 'aria-label': 'touch-switch panel' });
-    this.side = el('div', { class: 'side' });
     root.append(
-      el('p', { class: 'hint' }, 'Time-shared panel ', tag('auth', 'thesis pp.10-12'), ' : the same switches serve all four orchestras through a multiplexer; pick the orchestra with A to D. ',
-        'M = the operator sets the field, A = the macro generator rewrites it on its ticks ', tag('recon', 'docs/03 5.6'), '. Field layout ', tag('recon')),
-      this.wrap,
-    );
-    this.wrap.append(this.board, this.side);
+      el('p', { class: 'hint' }, 'Time-shared panel ', tag('auth', 'thesis pp.10-12'), ': the same switches serve all four orchestras through a multiplexer; choose the orchestra with ← → or the A to D buttons. ',
+        'M: you set the field. A: the macro generator rewrites it on its ticks ', tag('recon', 'docs/03 5.6'), '. Field layout ', tag('recon'), '.'));
+    this.wrap = el('div', { class: 'panel-wrap' });
+    this.boardWin = mwin('PANEL', { extra: 'click a lamp to flip its bit' });
+    this.board = el('div', { class: 'switchboard', role: 'group', 'aria-label': 'touch-switch panel' });
+    this.boardWin.body.append(this.board);
+    this.side = el('div', { class: 'side' });
+    this.wrap.append(this.boardWin.win, this.side);
+    root.append(this.wrap);
     this.buildSide();
     this.refs = null;
     this.builtFor = -1;
@@ -34,17 +35,18 @@ export class PanelView {
   buildBoard(o) {
     const fields = this.app.init.fields[o];
     this.board.innerHTML = '';
-    this.board.style.setProperty('--oc', OC[o]);
+    this.wrap.dataset.area = AREAS[o];
+    this.boardWin.titleEl.textContent = `ORCHESTRA ${ON[o]} · TIME-SHARED PANEL`;
     this.refs = {};
     for (const [name, pred] of GROUPS) {
       const fs = fields.filter((f) => pred(f.id));
       if (!fs.length) continue;
-      this.board.append(el('div', { class: 'fgroup' }, `${ON[o]} / ${name}`));
+      this.board.append(el('div', { class: 'fgroup' }, name));
       for (const f of fs) {
         const lamps = [];
         const lampBox = el('span', { class: 'lamps' });
         for (let b = f.bits - 1; b >= 0; b--) {
-          const btn = el('button', { class: 'lamp', title: `${f.label}: bit ${b}`, 'aria-label': `${f.label} bit ${b}`,
+          const btn = el('button', { class: 'lamp', title: `${f.label}: bit ${b}. Click to flip it.`, 'aria-label': `${f.label} bit ${b}`,
             onclick: () => {
               const cur = this.values[f.id] ?? 0;
               this.app.send({ type: 'field', o, id: f.id, value: cur ^ (1 << b) });
@@ -53,7 +55,7 @@ export class PanelView {
           lampBox.append(btn);
         }
         const val = el('span', { class: 'val' }, '0');
-        const steer = el('button', { class: 'steer', title: 'steering: M manual / A automatic (macro)', onclick: () => {
+        const steer = el('button', { class: 'steer', title: 'Steering. M: you set this field. A: the macro generator rewrites it on its ticks.', 'aria-label': `${f.label} steering`, onclick: () => {
           const s = this.steers[f.id] === 'A' ? 'M' : 'A';
           this.app.send({ type: 'steer', o, id: f.id, s });
         } }, 'M');
@@ -68,38 +70,37 @@ export class PanelView {
 
   buildSide() {
     const app = this.app;
-    this.clockScene = null;
-    const clockBox = el('div', { class: 'box' }, el('h3', {}, 'DURATION CLOCK / SUB-AUDIO WAVESHAPE ', tag('auth', 'p.15, Fig. 4'), ' rate law ', tag('recon')));
-    this.side.append(clockBox);
-    this.clockScene = new Scene(clockBox, 120);
-    this.clockInfo = el('div', { class: 'row hint' });
-    clockBox.append(this.clockInfo);
-    const depth = (key, label, max) => el('label', {}, label, ' ', el('input', { type: 'range', min: key === 'loud' || key === 'mix' ? -max : 0, max, step: 0.01, value: 0, 'data-sub': key,
+    const clock = mwin(['DURATION CLOCK ', tag('auth', 'p.15, Fig. 4: sub-audio waveshape memory'), tag('recon', 'rate law')]);
+    this.side.append(clock.win);
+    this.clockScene = new Scene(clock.body, 120, { label: 'clock waveshape memory' });
+    this.clockInfo = el('div', { class: 'fine' });
+    const depth = (key, label, max, tip) => el('label', { title: tip }, label, ' ', el('input', { type: 'range', min: key === 'loud' || key === 'mix' ? -max : 0, max, step: 0.01, value: 0, 'data-sub': key, 'aria-label': label,
       oninput: (e) => app.send({ type: 'set', path: `orch.${app.o}.subDepth.${key}`, value: +e.target.value }) }));
-    clockBox.append(el('div', { class: 'row' }, depth('pitch', 'gliss (oct)', 1), depth('loud', 'cresc (V)', 6)),
-      el('div', { class: 'row' }, depth('mix', 'timbre (V)', 8), depth('filt', 'smoother (oct)', 3)),
-      el('div', { class: 'row' }, el('label', {}, 'portamento ', el('input', { type: 'range', min: 0, max: 3, step: 0.01, value: 0.3, 'data-glide': 1,
-        oninput: (e) => app.send({ type: 'set', path: `orch.${app.o}.clock.glide`, value: +e.target.value }) })),
-      el('span', { class: 'hint' }, 'draw on the bars to edit the waveshape')));
-    this.subInputs = clockBox.querySelectorAll('[data-sub]');
-    this.glideInput = clockBox.querySelector('[data-glide]');
+    clock.body.append(this.clockInfo,
+      el('div', { class: 'row' }, depth('pitch', 'gliss', 1, 'Glissando: the sub-audio waveshape bends pitch (octaves)'), depth('loud', 'cresc', 6, 'Crescendo: the waveshape moves loudness (volts)')),
+      el('div', { class: 'row' }, depth('mix', 'timbre', 8, 'The waveshape moves the mixer between memories A and B (volts)'), depth('filt', 'smoother', 3, 'The waveshape moves the smoothing filter (octaves)')),
+      el('div', { class: 'row' }, el('label', { title: 'Portamento between pitch words (seconds)' }, 'portamento ', el('input', { type: 'range', min: 0, max: 3, step: 0.01, value: 0.3, 'data-glide': 1, 'aria-label': 'portamento',
+        oninput: (e) => app.send({ type: 'set', path: `orch.${app.o}.clock.glide`, value: +e.target.value }) }))),
+      el('p', { class: 'hint' }, 'Draw on the bars to edit the waveshape.'));
+    this.subInputs = clock.body.querySelectorAll('[data-sub]');
+    this.glideInput = clock.body.querySelector('[data-glide]');
 
-    const macroBox = el('div', { class: 'box' }, el('h3', {}, 'MACRO GENERATOR ', tag('recon', 'two cascaded 74194 stages')));
-    this.macroScene = new Scene(macroBox, 64);
-    this.side.append(macroBox);
+    const macro = mwin(['MACRO GENERATOR ', tag('recon', 'two cascaded 74194 stages')]);
+    this.macroScene = new Scene(macro.body, 64, { label: 'macro generator register and feedback taps' });
+    this.side.append(macro.win);
 
-    const orchBox = el('div', { class: 'box' }, el('h3', {}, 'ORCHESTRA'));
-    const num = (path, label, min, max, step) => el('label', {}, label, ' ', el('input', { type: 'range', min, max, step, 'data-path': path,
+    const orch = mwin('ORCHESTRA');
+    const num = (path, label, min, max, step) => el('label', {}, label, ' ', el('input', { type: 'range', min, max, step, 'data-path': path, 'aria-label': label,
       oninput: (e) => app.send({ type: 'set', path: `orch.${app.o}.${path}`, value: +e.target.value }) }));
-    const chk = (path, label, t) => el('label', {}, el('input', { type: 'checkbox', 'data-path': path,
-      onchange: (e) => app.send({ type: 'set', path: `orch.${app.o}.${path}`, value: e.target.checked }) }), ' ', label, ' ', t || '');
-    orchBox.append(
-      el('div', { class: 'row' }, num('transposeV', 'transpose (V)', -3, 3, 1 / 12), num('level', 'level', 0, 1.5, 0.01)),
+    const chk = (path, label, t, tip) => el('label', { title: tip || null }, el('input', { type: 'checkbox', 'data-path': path,
+      onchange: (e) => app.send({ type: 'set', path: `orch.${app.o}.${path}`, value: e.target.checked }) }), label, ' ', t || '');
+    orch.body.append(
+      el('div', { class: 'row' }, num('transposeV', 'transpose', -3, 3, 1 / 12), num('level', 'level', 0, 1.5, 0.01)),
       el('div', { class: 'row' }, num('send', 'spring send', 0, 1, 0.01), chk('mute', 'mute')),
-      el('div', { class: 'row' }, chk('envSync', 'clock-synced envelopes', tag('inv', 'convenience, not documented')), chk('keyGate', 'key gate', tag('inv'))),
+      el('div', { class: 'row' }, chk('envSync', 'clock-synced envelopes', tag('inv', 'a convenience, not documented')), chk('keyGate', 'key gate', tag('inv'), 'Voices sound only while a key is held')),
     );
-    this.orchInputs = orchBox.querySelectorAll('[data-path]');
-    this.side.append(orchBox);
+    this.orchInputs = orch.body.querySelectorAll('[data-path]');
+    this.side.append(orch.win);
   }
 
   render(s) {
@@ -147,42 +148,43 @@ export class PanelView {
     for (let i = 0; i < 32; i++) {
       const v = mem[i] / 15;
       const cur = i === O.clock.addr;
-      c.fillStyle = cur ? OC[o] : '#3a4250';
+      c.fillStyle = cur ? T.ink : fill(c, 'grey', T.ink);
       c.fillRect(i * bw + 1, h - 14 - v * (h - 24), bw - 2, v * (h - 24) + 2);
+      c.strokeStyle = T.ink; c.lineWidth = 1; c.strokeRect(i * bw + 1.5, h - 13.5 - v * (h - 24), bw - 3, v * (h - 24) + 1);
     }
     // smoothed sub-audio output
-    c.strokeStyle = INK; c.lineWidth = 1;
+    c.strokeStyle = T.act; c.lineWidth = 2; c.setLineDash([4, 3]);
     const y = h - 14 - O.clock.sub * (h - 24);
-    c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke();
-    if (O.ticked) { c.fillStyle = OC[o]; c.fillRect(0, h - 8, w, 4); }
-    text(c, `tick ${O.clock.ticks}`, 4, 8, DIM);
+    c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); c.setLineDash([]);
+    if (O.ticked) { c.fillStyle = T.ink; c.fillRect(0, h - 8, w, 4); }
+    text(c, `tick ${O.clock.ticks}`, 4, 8, faint(0.8));
     sc.hit(0, 0, w, h - 12, (x, yy) => {
       const i = Math.max(0, Math.min(31, Math.floor(x / bw)));
       const v = Math.max(0, Math.min(15, Math.round(((h - 14 - yy) / (h - 24)) * 15)));
       const data = mem.slice(); data[i] = v;
       this.app.send({ type: 'clockMem', o, data });
-    }, true);
-    this.clockInfo.textContent = `rate ${fmtHz(O.clock.rate)} Hz (word ${O.clock.word}) · step ${O.clock.addr}/32 · sub ${(O.clock.sub * 10).toFixed(2)} V`;
+    }, true, { tip: 'Draw the clock\'s sub-audio waveshape (32 steps of 4 bits)' });
+    this.clockInfo.textContent = `rate ${fmtHz(O.clock.rate)} Hz (word ${O.clock.word}) · step ${O.clock.addr}/32 · sub ${(O.clock.sub * 10).toFixed(2)} V · dashes: smoothed output`;
   }
 
   drawMacro(s, o) {
     const sc = this.macroScene, c = sc.begin(), w = sc.w;
     const M = s.orch[o].macro;
     text(c, 'state', 4, 14);
-    bitsOf(M.state, 8).forEach((b, i) => lamp(c, 52 + i * 18, 6, 14, b, OC[o], s.orch[o].macroTicked));
+    bitsOf(M.state, 8).forEach((b, i) => lamp(c, 52 + i * 18, 6, 14, b, T.ink, s.orch[o].macroTicked));
     text(c, `÷${M.div}  count ${M.count}`, 52 + 8 * 18 + 8, 14);
     const p = this.app.patchCache;
     const taps = p ? p.orch[o].macro.taps : 0;
     text(c, 'taps', 4, 40);
     bitsOf(taps, 8).forEach((b, i) => {
-      lamp(c, 52 + i * 18, 32, 14, b, '#8a93a0', false);
+      lamp(c, 52 + i * 18, 32, 14, b, T.ink, false, 'grey');
       sc.hit(52 + i * 18, 32, 14, 14, () => {
         const nt = taps ^ (1 << (7 - i));
         this.app.send({ type: 'set', path: `orch.${o}.macro.taps`, value: nt });
         this.app.refreshPatch();
-      });
+      }, false, { tip: `Feedback tap ${7 - i}: click to change which register bits feed back` });
     });
-    text(c, 'A fields read rotations', 52 + 8 * 18 + 8, 40, FAINT);
+    text(c, 'feedback taps', 52 + 8 * 18 + 8, 40, faint());
     void w;
   }
 }

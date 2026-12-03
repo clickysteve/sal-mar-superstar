@@ -5,73 +5,65 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sal-Mar Superstar</title>
 <meta name="description" content="Sal-Mar Superstar: a playable software reconstruction of the Sal-Mar Construction (Martirano, Franco, Divilbiss, Borovec; University of Illinois, 1969 to 1972), a hybrid digital/analogue real-time composing machine.">
-<link rel="stylesheet" href="style.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='6' height='6' fill='%23ffb000'/%3E%3Crect x='9' y='1' width='6' height='6' fill='%2333d6ff'/%3E%3Crect x='1' y='9' width='6' height='6' fill='%23ff4d8a'/%3E%3Crect x='9' y='9' width='6' height='6' fill='%2366ee88'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23fff'/%3E%3Crect x='1' y='1' width='6' height='6' fill='%23000'/%3E%3Crect x='9.5' y='1.5' width='5' height='5' fill='none' stroke='%23000'/%3E%3Crect x='1.5' y='9.5' width='5' height='5' fill='none' stroke='%23000'/%3E%3Crect x='9' y='9' width='6' height='6' fill='%23000'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<header id="top">
-  <div class="brand">
-    <span class="lamp-row" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-    <h1>SAL-MAR SUPERSTAR</h1>
-    <span class="sub">reconstruction from Franco 1974</span>
-  </div>
-  <nav id="zoom" aria-label="Zoom level">
-    <button data-zoom="supervisor" title="Whole system: clocks, slaving, space (Up/Down arrows)">Supervisor</button>
-    <button data-zoom="panel" title="Time-shared touch-switch panel of one orchestra">Orchestra</button>
-    <button data-zoom="sequence" title="Micro sequences: generators, recirculating memories, windows">Sequence</button>
-    <button data-zoom="sound" title="Voice modules: waveshape memories to loudspeakers">Sound</button>
-  </nav>
-  <div id="orchsel" aria-label="Orchestra (time-shared panel)">
-    <button data-o="0" class="oA">A</button><button data-o="1" class="oB">B</button><button data-o="2" class="oC">C</button><button data-o="3" class="oD">D</button>
-  </div>
-  <div class="tools">
-    <select id="preset" aria-label="Patch"></select>
-    <button id="save" title="Save patch to a file">Save</button>
-    <button id="loadbtn" title="Load a patch file">Load</button>
-    <input id="loadfile" type="file" accept=".json,application/json" hidden>
-    <button id="store" title="Store in browser slot">Store</button>
-    <select id="slots" aria-label="Stored patches"><option value="">stored...</option></select>
-    <label class="mini">out <select id="outmode"><option value="quad">quad (studio)</option><option value="concert">24 speakers (concert)</option></select></label>
-    <label class="mini">master <input id="master" type="range" min="0" max="1" step="0.01" value="0.8"></label>
-    <label class="mini">spring <input id="reverb" type="range" min="0" max="1" step="0.01" value="0.3"></label>
-    <button id="extbtn" class="ext" title="Experimental extensions: not part of the historical instrument">Extensions</button>
-    <span id="midistat" class="mini" title="Web MIDI status">MIDI: -</span>
-    <canvas id="meter" width="120" height="28" aria-label="Output meter"></canvas>
-  </div>
-</header>
+<div id="menubar"></div>
 
-<section id="extpanel" hidden>
-  <strong>EXPERIMENTAL EXTENSIONS</strong> <span class="tag inv">INVENTED</span>
-  <label>listening orchestras <input data-ext="listen" type="range" min="0" max="1" step="0.01" value="0"></label>
-  <label>output-to-smoother feedback <input data-ext="feedback" type="range" min="0" max="4" step="0.01" value="0"></label>
-  <label>smoother resonance Q <input data-ext="resonance" type="range" min="0.707" max="12" step="0.01" value="0.707"></label>
-  <label><input data-ext="directPlay" type="checkbox"> direct play (polysynth)</label>
-  <span class="morph">morph <select id="morphA"></select> <input id="morph" type="range" min="0" max="1" step="0.001" value="0"> <select id="morphB"></select></span>
-</section>
-
-<main id="stage">
-  <section class="view" id="view-supervisor"></section>
-  <section class="view" id="view-panel"></section>
-  <section class="view" id="view-sequence"></section>
-  <section class="view" id="view-sound"></section>
-</main>
-
-<footer id="status">
-  <span id="desc"></span>
-  <span class="keys">keys: <kbd>Z</kbd>..<kbd>M</kbd> <kbd>Q</kbd>..<kbd>I</kbd> notes (macro input) · <kbd>[</kbd> <kbd>]</kbd> octave · <kbd>&larr;</kbd><kbd>&rarr;</kbd> orchestra · <kbd>&uarr;</kbd><kbd>&darr;</kbd> zoom · <kbd>Esc</kbd> panic</span>
-  <span class="legend"><span class="tag auth">AUTH</span> documented <span class="tag approx">APPROX</span> modelled <span class="tag recon">RECON</span> reconstructed <span class="tag inv">INV</span> invented</span>
-</footer>
-
-<div id="power" role="dialog" aria-modal="true" aria-labelledby="power-title">
-  <div class="card">
-    <h2 id="power-title">Sal-Mar Superstar</h2>
-    <p>Salvatore Martirano, Sergio Franco, Richard Borovec and James Divilbiss built the Sal-Mar Construction at the University of Illinois between 1969 and 1972: four orchestras of digitally programmed analogue voices, driven by shift-register sequences that rewrite other sequences, through 24 loudspeakers. Martirano did not play it so much as steer it.</p>
-    <p>This is a reconstruction from Franco's 1974 hardware thesis. Notes you play do not trigger sounds: they give the machine <em>macro information</em> (transposition and phrase restarts) for the orchestra on the panel. Click any lamp to change it.</p>
-    <button id="poweron">Power on</button>
-    <p class="fine" id="powermsg"></p>
+<div id="toolbar" role="toolbar" aria-label="Machine">
+  <div class="grp"><button id="power" class="power" title="Switch the sound on and off. The machine keeps its place. (Space)">POWER ON</button></div>
+  <div class="grp"><span class="lbl opt">PATCH</span><select id="preset" aria-label="Demo patch" title="Demo patches. Loading one is undoable."></select></div>
+  <div class="grp"><span class="lbl opt">ORCHESTRA</span>
+    <span class="seg orchsel" id="orchsel" role="group" aria-label="Orchestra on the time-shared panel">
+      <button data-o="0" data-area="orch-a" title="Orchestra A on the panel (← →)">A</button><button data-o="1" data-area="orch-b" title="Orchestra B on the panel (← →)">B</button><button data-o="2" data-area="orch-c" title="Orchestra C on the panel (← →)">C</button><button data-o="3" data-area="orch-d" title="Orchestra D on the panel (← →)">D</button>
+    </span></div>
+  <div class="grp"><span class="lbl opt">LEVEL</span>
+    <span class="seg zoomtabs" id="zoom" role="group" aria-label="Level of detail">
+      <button data-zoom="supervisor" title="1 Supervisor: the whole machine (↑ ↓)">SUPERVISOR</button><button data-zoom="panel" title="2 Orchestra: the time-shared touch-switch panel (↑ ↓)">ORCHESTRA</button><button data-zoom="sequence" title="3 Sequence: shift registers and memories (↑ ↓)">SEQUENCE</button><button data-zoom="sound" title="4 Sound: one voice's signal chain (↑ ↓)">SOUND</button>
+    </span></div>
+  <div class="grp"><label title="Output: the studio quad mix, or the concert hall's 24 loudspeakers rendered to stereo"><span class="lbl opt">OUT</span> <select id="outmode" aria-label="Output"><option value="quad">QUAD STUDIO</option><option value="concert">24 SPEAKERS</option></select></label></div>
+  <div class="grp"><label title="Master level"><span class="lbl">VOL</span> <input id="master" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="master level"></label>
+    <label title="Spring reverb mix"><span class="lbl">SPRING</span> <input id="reverb" type="range" min="0" max="1" step="0.01" value="0.3" aria-label="spring reverb"></label></div>
+  <div class="grp right">
+    <button id="undo" disabled title="Undo">UNDO</button><button id="redo" disabled title="Redo">REDO</button>
+    <button id="panic" title="Panic: clear key transpositions and direct play (Esc)">PANIC</button>
+    <canvas id="meter" width="120" height="28" aria-label="Output level and scope"></canvas>
   </div>
 </div>
 
-<script type="module" src="app.js"></script>
+<section id="extpanel" data-area="ext" hidden aria-label="Experimental extensions">
+  <span class="exttitle">EXPERIMENTAL EXTENSIONS</span> <span class="tag inv"><b>INV</b></span>
+  <label title="The orchestras listen to each other's output and nudge their clocks">listening <input data-ext="listen" type="range" min="0" max="1" step="0.01" value="0" aria-label="listening orchestras"></label>
+  <label title="Each voice's output feeds back into its own smoother">feedback <input data-ext="feedback" type="range" min="0" max="4" step="0.01" value="0" aria-label="output to smoother feedback"></label>
+  <label title="Resonance of the smoothing filter (the original has none)">resonance <input data-ext="resonance" type="range" min="0.707" max="12" step="0.01" value="0.707" aria-label="smoother resonance"></label>
+  <label title="Keys and MIDI play the voices directly, like a polysynth"><input data-ext="directPlay" type="checkbox">direct play</label>
+  <span class="morph" title="Morph between two demo patches">morph <select id="morphA" aria-label="morph from"></select> <input id="morph" type="range" min="0" max="1" step="0.001" value="0" aria-label="morph"> <select id="morphB" aria-label="morph to"></select></span>
+</section>
+
+<main id="stage">
+  <section id="offline" class="view on" aria-label="Power">
+    <div class="mwin offline-win">
+      <div class="titlebar"><span class="title">THE MACHINE IS OFF</span><span class="slant" aria-hidden="true"></span><span class="fill"></span></div>
+      <div class="body">
+        <p class="hint">Sal-Mar Superstar plays by itself once it is on. You steer it: the lamps, the four orchestras and the keys change its rules, not its notes.</p>
+        <div class="btnrow"><button class="mbutton" id="offline-intro">Introduction</button><button class="mbutton default" id="offline-power">Power On</button></div>
+        <p class="fine" id="offline-msg"></p>
+      </div>
+    </div>
+  </section>
+  <section class="view" id="view-supervisor" aria-label="Supervisor"></section>
+  <section class="view" id="view-panel" aria-label="Orchestra panel"></section>
+  <section class="view" id="view-sequence" aria-label="Sequence"></section>
+  <section class="view" id="view-sound" aria-label="Sound"></section>
+</main>
+
+<footer id="status">
+  <span id="desc" aria-live="polite"></span>
+  <span class="legend" title="Help ▸ Authenticity labels"><span class="tag auth">AUTH</span><span class="what">documented</span> <span class="tag approx">APPROX</span><span class="what">modelled</span> <span class="tag recon">RECON</span><span class="what">reconstructed</span> <span class="tag inv"><b>INV</b></span><span class="what">invented</span></span>
+</footer>
+<noscript><p style="color:#fff;padding:1em">Sal-Mar Superstar needs JavaScript and Web Audio.</p></noscript>
+<script type="module" src="./app.js"></script>
 </body>
 </html>
