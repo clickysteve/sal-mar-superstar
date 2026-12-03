@@ -1,0 +1,56 @@
+{
+  "sampleRate": 48000,
+  "seconds": 4,
+  "presets": {
+    "construction": {
+      "sha256": "15deaef607b6a081588d0ebc2bcb1f0c934f315ea3a442f6b987c8c6af7fb5cf",
+      "rmsL": 0.09151221685467172,
+      "rmsR": 0.09289588801367683
+    },
+    "pitched-noise": {
+      "sha256": "6097aa0fe7e25e37dd1dc974c6c6490037e58fef8132896cfc3a34d277ee7555",
+      "rmsL": 0.07456575651416042,
+      "rmsR": 0.05507075973946231
+    },
+    "window-writes": {
+      "sha256": "8830acb9dae26b333b883ce28824e775d8c4ec01e440798105b4e35db6f7433c",
+      "rmsL": 0.13976618110813616,
+      "rmsR": 0.07493958510393427
+    },
+    "hierarchy": {
+      "sha256": "cf8e5ff6349f1ea69d1182a8c21fe44218dae7c0d1f4f6f3e5d4d5e015537f65",
+      "rmsL": 0.10777226338449865,
+      "rmsR": 0.08213749683111315
+    },
+    "percussion": {
+      "sha256": "c4f7edeb4f5fbc312dabf6339dc086218e5b3a773b2645807c24104bbd2dce69",
+      "rmsL": 0.15916806400854838,
+      "rmsR": 0.02633158120344061
+    },
+    "concert": {
+      "sha256": "cf148d14eeebbfe56555c44cf9b4f2e60cc69b07f9978ef5b02421b50544424d",
+      "rmsL": 0.08573506734435096,
+      "rmsR": 0.09889094694335238
+    },
+    "balanced": {
+      "sha256": "78e3bdf2931a1636cf4ff762895d285d6ad73e0f133eb028754df33dfae610c6",
+      "rmsL": 0.04471936418521141,
+      "rmsR": 0.04588462314610437
+    },
+    "coupling": {
+      "sha256": "1ca521008d8451a58c185663b5a4f91086ba7d15d72fe7d1a01ff3863fe9cf10",
+      "rmsL": 0.09192482824736524,
+      "rmsR": 0.07249685507905346
+    },
+    "twenty-edo": {
+      "sha256": "7e8847c1d52449f26349aa5c2f127d96b76c0e068c75e205f6aa9432c5cdbb22",
+      "rmsL": 0.08745542390258927,
+      "rmsR": 0.052012554635534405
+    },
+    "vowels": {
+      "sha256": "dda77a4033ad82210e684b4a4a07e331ca22feab39b656bf5376e29148081e83",
+      "rmsL": 0.027950453626504793,
+      "rmsR": 0.01700259185519139
+    }
+  }
+}
