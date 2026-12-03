@@ -1,6 +1,6 @@
 # Phase 7: Experimental extensions
 
-Everything here is **INVENTED**. None of it existed on the Sal-Mar Construction. The extensions live in one module, `web/engine/extensions.js`, attached to the machine only when the **Extensions** button (pink, striped panel) is on. With it off, `machine.extensions` is `null` and the engine runs the historical model; a test checks that switching extensions on and off again leaves the output sample-identical to a machine that never had them.
+Everything here is **INVENTED**. None of it existed on the Sal-Mar Construction. The extensions live in one module, `web/engine/extensions.js`, attached to the machine only when Options ▸ Experimental Extensions (⌥X) is on; their controls sit in their own hatched strip with their own palette colour. With it off, `machine.extensions` is `null` and the engine runs the historical model; a test checks that switching extensions on and off again leaves the output sample-identical to a machine that never had them.
 
 The idea behind each one is to push an architectural feature of the original a step further, rather than bolt on modern synth features.
 

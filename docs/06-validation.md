@@ -3,10 +3,10 @@
 What was tested, how, and the results, for the engine in `web/engine/` and the browser instrument in `web/`. All numbers below were produced by the commands shown, on a shared cloud VM (4 vCPU Intel Xeon at 2.1 GHz, Node 22, headless Chromium from Playwright).
 
 ```bash
-npm test                 # 57 unit and property tests (node:test), about 12 s
+npm test                 # 89 unit, property and regression tests (node:test), about 25 s
 node tools/measure.mjs   # the measurement tables in this document
 npm run bench            # real-time factor per patch
-npm run test:browser     # Chromium smoke test (needs Playwright)
+npm run test:browser     # builds, then 53 checks in Chromium (needs Playwright)
 node tools/render.mjs 30 # offline WAV renders of every demo patch to renders/
 ```
 
@@ -24,6 +24,9 @@ node tools/render.mjs 30 # offline WAV renders of every demo patch to renders/
 | MIDI handling | Note on/off, zero-velocity note off, channel to orchestra mapping, CC commands, computer keyboard rows (`midi.test.mjs`) |
 | Preset loading and saving | Exact audio and state round trip through JSON for every preset; mid-performance save; version and format checks; determinism for a given seed |
 | Browser compatibility | `test/browser/smoke.mjs` in Chromium (below) |
+| Audio unchanged by the Slop Factory integration | Reference fingerprints of every patch recorded before the integration (`test/golden/`): the original render path and the EngineHost path (worklet, WAV export) are bit-identical to them (`golden.test.mjs`, `host.test.mjs`); end to end in the browser (below) |
+| Interface commands | Every command through EngineHost; undo and redo restore every kind of edit exactly; notes, panic and no-op edits make no undo step; drags merge; unknown commands and files are refused (`host.test.mjs`) |
+| Application modules | Undo history, keys table (⌘/Ctrl, ⌥ by physical key, steering keys free), preferences with and without storage, patch files, palettes (Core contrast check on every built-in), interface scale, MIDI input with a fake Web MIDI (all ports, one port, hot-plug, refusal), WAV export through Core within one 16-bit step of the engine (`app.test.mjs`) |
 
 Full list of test names, as reported by `npm test`:
 
@@ -85,7 +88,9 @@ Full list of test names, as reported by `npm test`:
 - staircase spectrum: sinc envelope and images of the 32-sample spectrum
 - vowel ROM (invented contents) is 5 x 32 x 4 bits
 
-Result: **57 pass, 0 fail.**
+Added with the Slop Factory integration (`golden.test.mjs`, `host.test.mjs`, `app.test.mjs`): reference audio for each of the 10 demo patches plus the file check; the host renders every patch like the reference; a loaded patch renders like its preset; undo and redo of every kind of edit; patch loads undoable; gestures not recorded; errors refused; drag merging; snapshot contents; and the 13 application-module tests listed in the table above.
+
+Result: **89 pass, 0 fail.**
 
 ## 2. Measurements
 
@@ -158,21 +163,25 @@ WebAssembly was not used: the engine already runs at 4 to 10 times real time in 
 
 ## 4. Browser test
 
-`npm run test:browser` starts the local server, launches headless Chromium (Playwright's bundled build), and checks:
+`npm run test:browser` builds the application with Vite, serves `dist/`, launches headless Chromium (Playwright's bundled build) with a fake Web MIDI device, and checks:
 
-| Check | Result |
+| Area | Checks (all ok) |
 |---|---|
-| AudioContext running after "Power on" | ok |
-| Engine time advances in the AudioWorklet | ok |
-| Audible output (peak meter > 0.01) | ok (peak about 0.41) |
-| All four zoom levels render a canvas | ok |
-| Clicking a touch-switch lamp toggles that bit of the field in the engine | ok |
-| Computer keyboard: Q (C4) gives 0 V, I (C5) gives +1 V of transposition on the selected orchestra | ok |
-| Switching presets (concert, percussion, coupling) | ok |
-| Extensions panel opens and closes | ok |
-| Save produces a `.salmar.json` download | ok |
-| No horizontal page scroll at 390 px width | ok |
-| No console errors | ok |
+| First run | The introduction opens by itself, names the four levels, and its Power On starts the machine; after a reload it does not open again and the stage shows *The machine is off* |
+| Audio | AudioContext running; engine time advancing; the machine plays by itself (peak about 0.5); Space suspends it (engine time stops) and resumes it (time continues) |
+| Four levels | Each view shows its windows and drawing; the time-shared panel shows its fields; authenticity labels present, INV in the Sound view |
+| Keys | ↓ zooms in, → selects the next orchestra and the panel takes its palette area; Q and I give orchestra B 0 V and +1 V of transposition; steering is not recorded as an edit; Esc clears it |
+| Panel and undo | A lamp click flips the bit in the engine; Ctrl+Z restores it, Ctrl+Shift+Z repeats it; Undo after a patch change returns to the previous patch |
+| MIDI | The fake device is listed; MIDI ▸ Input selects it; a note on channel 3 steers orchestra C; CC 7 sets the master level |
+| Patches | All 10 demo patches load |
+| Extensions | Hidden in a historical patch; ⌥X shows them in their own strip with their own palette area; off again leaves no extensions in the patch |
+| Files | Ctrl+S saves `concert-ring.salmar.json` holding the patch; Ctrl+O loads it back; a wrong file is refused with a message |
+| Export | Export WAV writes 10 s of stereo at the context's rate, not silent |
+| **Audio before = after** | A WAV of *Concert Ring* exported in the browser from its start (bundled Worker, EngineHost) is **bit-identical** to the pre-integration engine path (new Machine, reset, build, 128-sample blocks) run from the unbundled sources in the same Chromium. For information the test also compares with Node: 25 of 882,000 samples differ by one 16-bit step, from the two JavaScript engines' maths libraries |
+| Look | A palette colours orchestra A; View ▸ Palette… opens Core's palette editor; Interface Size 150 % with no horizontal scroll |
+| Shell | ⌥Enter full screen; ⌥H keyboard shortcuts |
+| Phone (390 × 844) | Every level fits the width, no toolbar control cut off |
+| Console | No errors |
 
 Screenshots are written to `test-results/` (not committed).
 
@@ -182,8 +191,8 @@ Screenshots are written to `test-results/` (not committed).
 |---|---|
 | Chromium / Chrome (desktop) | Tested (headless, automated) |
 | Firefox | Not tested (no Firefox in this environment). Expected to work: the page uses only standard AudioWorklet with ES-module imports, Canvas 2D, pointer events and Web MIDI (Firefox 108 or later for MIDI) |
-| Safari | Not tested. Expected to work for audio (AudioWorklet since Safari 14.1); Safari has no Web MIDI, so the header reports MIDI as unsupported and the computer keyboard still works |
-| Mobile | Layout checked at phone width in Chromium; touch input uses pointer events |
+| Safari | Not tested. Expected to work for audio (AudioWorklet since Safari 14.1); Safari has no Web MIDI, so the menu bar reports NO WEB MIDI and the computer keyboard still works |
+| Mobile | Layout checked at phone width in Chromium (every level, automated); touch input uses pointer events |
 
 `performance.now()` is not exposed in all AudioWorklet scopes, so the in-worklet CPU meter is best-effort; the Node benchmark is the reference.
 
@@ -193,3 +202,4 @@ Screenshots are written to `test-results/` (not committed).
 * The write-through noise path is not band-limited (it is noise; see `05-authenticity-and-uncertainties.md`).
 * No comparison against the original hardware or its recording is possible at module level; validation is against the thesis's specifications, not against measured sound.
 * The browser test covers Chromium only.
+* FMC2 could not be reached from the environment used for the integration, so its conventions were not compared.

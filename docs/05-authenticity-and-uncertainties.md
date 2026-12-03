@@ -2,10 +2,10 @@
 
 Every behaviour of the software is listed here under one of four labels, the same ones used in `03-salmar-reconstruction.md` and on screen as small coloured tags:
 
-* **AUTHENTIC** (AUTH, green): taken directly from Franco's 1974 thesis (page or figure given), or independently confirmed.
-* **APPROXIMATE** (APPROX, blue): the thesis describes the circuit or behaviour, but the software models it in a simplified or estimated way.
-* **RECONSTRUCTED** (RECON, amber): the thesis documents the building block and its purpose but not the as-built detail; the software chooses something consistent with the text.
-* **INVENTED** (INV, pink): needed for a usable instrument, with no documentary basis.
+* **AUTHENTIC** (AUTH, solid label): taken directly from Franco's 1974 thesis (page or figure given), or independently confirmed.
+* **APPROXIMATE** (APPROX, outlined label): the thesis describes the circuit or behaviour, but the software models it in a simplified or estimated way.
+* **RECONSTRUCTED** (RECON, dashed outline): the thesis documents the building block and its purpose but not the as-built detail; the software chooses something consistent with the text.
+* **INVENTED** (INV, hatched label): needed for a usable instrument, with no documentary basis.
 
 Primary source: S. Franco, *Hardware Design of a Real-Time Musical System*, UIUCDCS-R-74-677, University of Illinois, 1974 (thesis page numbers). Secondary: Martirano's own descriptions quoted on Wikipedia (291 lit touch switches, "zoom lens"); Greg Danner's restoration notes (matrixsynth.com, 2012) for the module count.
 
