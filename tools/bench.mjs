@@ -33,5 +33,5 @@ function bench(name, setup) {
 }
 for (const p of PRESETS) bench(p.id, (m) => p.build(m));
 bench('construction+extensions', (m) => { PRESETS[0].build(m); const e = enableExtensions(m, true); e.listen = 0.5; e.feedback = 1; e.setResonance(3); });
-console.log(`Sal-Mar engine benchmark: ${sr} Hz, ${secs} s per patch, node ${process.version}`);
+console.log(`Sal-Mar Superstar engine benchmark: ${sr} Hz, ${secs} s per patch, node ${process.version}`);
 console.table(rows);
