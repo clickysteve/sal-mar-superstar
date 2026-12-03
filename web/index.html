@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sal-Mar Construction</title>
+<meta name="description" content="A software reconstruction of the Sal-Mar Construction (Martirano, Franco, Divilbiss, Borovec; University of Illinois, 1969 to 1972), a hybrid digital/analogue real-time composing machine.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='6' height='6' fill='%23ffb000'/%3E%3Crect x='9' y='1' width='6' height='6' fill='%2333d6ff'/%3E%3Crect x='1' y='9' width='6' height='6' fill='%23ff4d8a'/%3E%3Crect x='9' y='9' width='6' height='6' fill='%2366ee88'/%3E%3C/svg%3E">
+</head>
+<body>
+<header id="top">
+  <div class="brand">
+    <span class="lamp-row" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <h1>SAL-MAR CONSTRUCTION</h1>
+    <span class="sub">reconstruction from Franco 1974</span>
+  </div>
+  <nav id="zoom" aria-label="Zoom level">
+    <button data-zoom="supervisor" title="Whole system: clocks, slaving, space (Up/Down arrows)">Supervisor</button>
+    <button data-zoom="panel" title="Time-shared touch-switch panel of one orchestra">Orchestra</button>
+    <button data-zoom="sequence" title="Micro sequences: generators, recirculating memories, windows">Sequence</button>
+    <button data-zoom="sound" title="Voice modules: waveshape memories to loudspeakers">Sound</button>
+  </nav>
+  <div id="orchsel" aria-label="Orchestra (time-shared panel)">
+    <button data-o="0" class="oA">A</button><button data-o="1" class="oB">B</button><button data-o="2" class="oC">C</button><button data-o="3" class="oD">D</button>
+  </div>
+  <div class="tools">
+    <select id="preset" aria-label="Patch"></select>
+    <button id="save" title="Save patch to a file">Save</button>
+    <button id="loadbtn" title="Load a patch file">Load</button>
+    <input id="loadfile" type="file" accept=".json,application/json" hidden>
+    <button id="store" title="Store in browser slot">Store</button>
+    <select id="slots" aria-label="Stored patches"><option value="">stored...</option></select>
+    <label class="mini">out <select id="outmode"><option value="quad">quad (studio)</option><option value="concert">24 speakers (concert)</option></select></label>
+    <label class="mini">master <input id="master" type="range" min="0" max="1" step="0.01" value="0.8"></label>
+    <label class="mini">spring <input id="reverb" type="range" min="0" max="1" step="0.01" value="0.3"></label>
+    <button id="extbtn" class="ext" title="Experimental extensions: not part of the historical instrument">Extensions</button>
+    <span id="midistat" class="mini" title="Web MIDI status">MIDI: -</span>
+    <canvas id="meter" width="120" height="28" aria-label="Output meter"></canvas>
+  </div>
+</header>
+
+<section id="extpanel" hidden>
+  <strong>EXPERIMENTAL EXTENSIONS</strong> <span class="tag inv">INVENTED</span>
+  <label>listening orchestras <input data-ext="listen" type="range" min="0" max="1" step="0.01" value="0"></label>
+  <label>output-to-smoother feedback <input data-ext="feedback" type="range" min="0" max="4" step="0.01" value="0"></label>
+  <label>smoother resonance Q <input data-ext="resonance" type="range" min="0.707" max="12" step="0.01" value="0.707"></label>
+  <label><input data-ext="directPlay" type="checkbox"> direct play (polysynth)</label>
+  <span class="morph">morph <select id="morphA"></select> <input id="morph" type="range" min="0" max="1" step="0.001" value="0"> <select id="morphB"></select></span>
+</section>
+
+<main id="stage">
+  <section class="view" id="view-supervisor"></section>
+  <section class="view" id="view-panel"></section>
+  <section class="view" id="view-sequence"></section>
+  <section class="view" id="view-sound"></section>
+</main>
+
+<footer id="status">
+  <span id="desc"></span>
+  <span class="keys">keys: <kbd>Z</kbd>..<kbd>M</kbd> <kbd>Q</kbd>..<kbd>I</kbd> notes (macro input) · <kbd>[</kbd> <kbd>]</kbd> octave · <kbd>&larr;</kbd><kbd>&rarr;</kbd> orchestra · <kbd>&uarr;</kbd><kbd>&darr;</kbd> zoom · <kbd>Esc</kbd> panic</span>
+  <span class="legend"><span class="tag auth">AUTH</span> documented <span class="tag approx">APPROX</span> modelled <span class="tag recon">RECON</span> reconstructed <span class="tag inv">INV</span> invented</span>
+</footer>
+
+<div id="power" role="dialog" aria-modal="true" aria-labelledby="power-title">
+  <div class="card">
+    <h2 id="power-title">Sal-Mar Construction</h2>
+    <p>Salvatore Martirano, Sergio Franco, Richard Borovec and James Divilbiss built the Sal-Mar Construction at the University of Illinois between 1969 and 1972: four orchestras of digitally programmed analogue voices, driven by shift-register sequences that rewrite other sequences, through 24 loudspeakers. Martirano did not play it so much as steer it.</p>
+    <p>This is a reconstruction from Franco's 1974 hardware thesis. Notes you play do not trigger sounds: they give the machine <em>macro information</em> (transposition and phrase restarts) for the orchestra on the panel. Click any lamp to change it.</p>
+    <button id="poweron">Power on</button>
+    <p class="fine" id="powermsg"></p>
+  </div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -239,7 +239,7 @@ export class Orchestra {
       voices: this.voices.map((v) => ({
         edo: v.edo, transposeV: v.transposeV, source: v.source, ratio: v.ratio, perturb: v.perturb,
         fb: v.fb, lr: v.lr, modSrc: v.modSrc, modDest: v.modDest, modDepth: v.modDepth,
-        memA: Array.from(v.memA), memB: Array.from(v.memB), q: v.q, idealDac: v.idealDac,
+        memA: Array.from(v.memA), memB: Array.from(v.memB), q: v.q, idealDac: v.idealDac, toleranceOn: v.toleranceOn,
       })),
       perc: this.perc ? {
         enabled: this.perc.enabled, fb: this.perc.fb, lr: this.perc.lr,
@@ -265,7 +265,7 @@ export class Orchestra {
     if (j.voices) j.voices.forEach((vj, v) => {
       if (!vj) return;
       const voice = this.voices[v];
-      for (const k of ['edo', 'transposeV', 'source', 'ratio', 'perturb', 'fb', 'lr', 'modSrc', 'modDest', 'modDepth', 'q', 'idealDac']) {
+      for (const k of ['edo', 'transposeV', 'source', 'ratio', 'perturb', 'fb', 'lr', 'modSrc', 'modDest', 'modDepth', 'q', 'idealDac', 'toleranceOn']) {
         if (vj[k] !== undefined) voice[k] = vj[k];
       }
       if (vj.memA) voice.setMemory('A', vj.memA);
