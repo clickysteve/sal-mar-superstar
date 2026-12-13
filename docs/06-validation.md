@@ -90,6 +90,8 @@ Full list of test names, as reported by `npm test`:
 
 Added with the Slop Factory integration (`golden.test.mjs`, `host.test.mjs`, `app.test.mjs`): reference audio for each of the 10 demo patches plus the file check; the host renders every patch like the reference; a loaded patch renders like its preset; undo and redo of every kind of edit; patch loads undoable; gestures not recorded; errors refused; drag merging; snapshot contents; and the 13 application-module tests listed in the table above.
 
+Added with the pieces (`pieces.test.mjs`, see `docs/09-pieces.md`): each 12-step piece sounds only the notes of its scale over 20 s, Slendro Clockwork stays on its 5-step grid, every voice starts on its first note, a saved piece reopens on the same notes, and the pieces are listed after the demonstrations. Reference audio for the six pieces was added; the ten demo patches' references are unchanged.
+
 Result: **89 pass, 0 fail.**
 
 ## 2. Measurements
@@ -173,7 +175,7 @@ WebAssembly was not used: the engine already runs at 4 to 10 times real time in 
 | Keys | ↓ zooms in, → selects the next orchestra and the panel takes its palette area; Q and I give orchestra B 0 V and +1 V of transposition; steering is not recorded as an edit; Esc clears it |
 | Panel and undo | A lamp click flips the bit in the engine; Ctrl+Z restores it, Ctrl+Shift+Z repeats it; Undo after a patch change returns to the previous patch |
 | MIDI | The fake device is listed; MIDI ▸ Input selects it; a note on channel 3 steers orchestra C; CC 7 sets the master level |
-| Patches | All 10 demo patches load |
+| Patches | All 16 patches (6 pieces, 10 demonstrations) load |
 | Extensions | Hidden in a historical patch; ⌥X shows them in their own strip with their own palette area; off again leaves no extensions in the patch |
 | Files | Ctrl+S saves `concert-ring.salmar.json` holding the patch; Ctrl+O loads it back; a wrong file is refused with a message |
 | Export | Export WAV writes 10 s of stereo at the context's rate, not silent |

@@ -102,7 +102,7 @@ No circuit-level accuracy is claimed anywhere. There is no recording of an isola
 | 4 ms de-click on rests | `voice.js` |
 | "Ideal binary DAC" switch | `voice.js` |
 | Master DC blocker and soft limiter | `machine.js` |
-| Default memory contents, lane settings and all demo patches (they use only documented mechanisms, except the vowel patch) | `orchestra.js`, `presets.js` |
+| Default memory contents, lane settings, all demo patches and the pieces (they use only documented mechanisms, except the vowel patch and Slendro Clockwork's clock-synced envelopes) | `orchestra.js`, `presets.js`, `pieces.js` |
 | All Experimental Extensions (listening orchestras, output-to-smoother feedback, resonant smoother, direct play, patch morph) | `extensions.js`, `07-extensions.md` |
 
 ## 5. Documented but not implemented

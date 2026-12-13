@@ -37,7 +37,7 @@ The instrument plays itself. You steer it. The first visit opens a short introdu
 
 | Menu | What is in it |
 |---|---|
-| File | Demo patches; Open ⌘O and Save ⌘S (`.salmar.json`); Store in Browser, Stored Patches, Forget Stored Patch; Export WAV ⌘E |
+| File | Patches (pieces and demonstrations); Open ⌘O and Save ⌘S (`.salmar.json`); Store in Browser, Stored Patches, Forget Stored Patch; Export WAV ⌘E |
 | Edit | Undo, Redo, Panic |
 | View | The four levels, the four orchestras, Interface Size (75 % to 200 %), Palette…, Full Screen ⌥↩ |
 | MIDI | Turn MIDI input on, choose the input port, the channel map, Panic |
@@ -45,6 +45,19 @@ The instrument plays itself. You steer it. The first visit opens a short introdu
 | Help | Introduction ⌥I, Keyboard Shortcuts ⌥H or ?, Authenticity Labels, About |
 
 MIDI: channels 1 to 4 address orchestras A to D; other channels address the orchestra on the panel. CC 1 timbre depth, 7 master, 20 tempo window, 21 spatial rate, 22 glissando depth, 23 crescendo depth, 74 smoother perturbation, 91 spring reverb; pitch bend ±2 semitones.
+
+## Pieces
+
+Patches written as music: chosen scales, waveshapes, tempi and rest patterns, which the machine still varies on its own. They are first in the PATCH menu. How they work: `docs/09-pieces.md`.
+
+| Piece | Historical only | What you hear |
+|---|---|---|
+| Hexatonic Drift | yes | Organ-like chords and lines in the augmented scale, which survives every pitch window, so the macro generators can re-shape the phrases without leaving the mode. |
+| Slendro Clockwork | no | Interlocking struck notes in a five-step equal scale (20 steps to the octave), with gong strokes and wood blocks. Invented clock-synced envelopes. |
+| Night Shift | yes | Slow pentatonic chords, dark smoothers that open and close, long reverb. |
+| Clave Machine | yes | A son clave and conga groove, an A minor bass line and answering phrases, all four orchestras slaved to one pulse. |
+| Tempo Canon | yes | One melody at four speeds and in four registers, drifting apart and meeting again. |
+| Shifting Loops | yes | One pentatonic cell recirculating at 16, 15, 14 and 13 steps, so it slides against itself. |
 
 ## Demo patches
 
@@ -80,8 +93,8 @@ The full ledger, with page references, uncertainties and what would resolve them
 ## Tests and benchmarks
 
 ```bash
-npm test               # 89 tests: the engine (tuning, write modes, envelopes, aliasing, sequences, routing, stability,
-                       # patches, MIDI), reference audio, the engine host, undo, keys, files, palettes, MIDI input, WAV export
+npm test               # 104 tests: the engine (tuning, write modes, envelopes, aliasing, sequences, routing, stability,
+                       # patches, MIDI), the pieces' scales, reference audio, the engine host, undo, keys, files, palettes, MIDI input, WAV export
 npm run test:browser   # builds, then 53 checks in headless Chromium (needs Playwright installed)
 npm run bench          # real-time factor per patch (4 to 10x real time on one core of a 2.1 GHz Xeon)
 node tools/measure.mjs # pitch accuracy, aliasing and envelope timing tables
@@ -112,6 +125,7 @@ web/
     reverb.js       spring reverb (approximate)
     machine.js      four orchestras, supervisor, output, patches, snapshot
     presets.js      demo patches
+    pieces.js       pieces (patches written as music)
     extensions.js   experimental extensions (invented)
     midi.js         MIDI and keyboard mapping
 test/                               node:test suites, reference audio (golden/), the browser test
@@ -126,6 +140,7 @@ docs/
   06-validation.md
   07-extensions.md
   08-slop-factory-integration.md    the family look, Core, standard behaviour, what was checked
+  09-pieces.md                      the pieces and the musical moves they use
 THIRD_PARTY_NOTICES.md              Slop Factory Core and the typefaces
 ```
 
