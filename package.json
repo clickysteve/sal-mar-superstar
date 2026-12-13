@@ -13,7 +13,8 @@
     "test": "node --test \"test/*.test.mjs\"",
     "test:browser": "vite build && node test/browser/smoke.mjs",
     "bench": "node tools/bench.mjs",
-    "golden": "node tools/golden.mjs --write"
+    "golden": "node tools/golden.mjs --write",
+    "deploy": "bash tools/deploy-pages.sh"
   },
   "engines": {
     "node": ">=18"
