@@ -186,9 +186,10 @@ function updateHistory() {
 
 // ------------------------------------------------------------------ toolbar
 const presetSel = $('#preset');
-const hist = el('optgroup', { label: 'Historical (documented features)' }), more = el('optgroup', { label: 'With invented parts' });
-for (const p of PRESETS) (p.historical ? hist : more).append(new Option(p.name, p.id));
-presetSel.append(hist, more, new Option('(your patch)', ''));
+const pieces = el('optgroup', { label: 'Pieces' });
+const hist = el('optgroup', { label: 'Demonstrations (documented features)' }), more = el('optgroup', { label: 'Demonstrations with invented parts' });
+for (const p of PRESETS) (p.kind === 'piece' ? pieces : p.historical ? hist : more).append(new Option(p.name, p.id));
+presetSel.append(pieces, hist, more, new Option('(your patch)', ''));
 presetSel.addEventListener('change', () => { if (presetSel.value) loadPreset(presetSel.value); });
 function loadPreset(id) {
   app.send({ type: 'preset', id });
@@ -397,7 +398,10 @@ const menus = [
   { label: 'FILE', items: () => {
     const slots = Object.keys(prefs.slots());
     return [
-      { label: 'Demo Patches', sub: () => PRESETS.map((p) => ({ label: p.name + (p.historical || /invented/i.test(p.name) ? '' : ' (invented parts)'), checked: !!(app.init && app.init.presetId === p.id), action: () => loadPreset(p.id) })) },
+      { label: 'Patches', sub: () => {
+        const item = (p) => ({ label: p.name + (p.historical || /invented/i.test(p.name) ? '' : ' (invented parts)'), checked: !!(app.init && app.init.presetId === p.id), action: () => loadPreset(p.id) });
+        return [...PRESETS.filter((p) => p.kind === 'piece').map(item), '-', ...PRESETS.filter((p) => p.kind !== 'piece').map(item)];
+      } },
       '-',
       { label: 'Open…', key: k('open'), action: openPatch },
       { label: 'Save', key: k('save'), action: savePatch, disabled: !app.powered },

@@ -136,7 +136,7 @@ try {
     await page.selectOption('#preset', id);
     await wait(page, (x) => window.salmar.snap.presetId === x, id);
   }
-  check(true, `all ${presets.length} demo patches load`);
+  check(true, `all ${presets.length} patches load`);
   await page.keyboard.press('Control+KeyZ');
   await wait(page, (x) => window.salmar.snap.presetId === x, presets[presets.length - 2]);
   check(true, 'Undo returns to the previous patch');
