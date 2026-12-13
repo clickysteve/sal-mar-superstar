@@ -237,7 +237,7 @@ export class Orchestra {
       macro: { state: this.macro.state, taps: this.macro.taps, mode: this.macro.mode, loadWord: this.macro.loadWord },
       lanes: this.lanes.map((L) => Object.fromEntries(LANE_NAMES.map((n) => [n, L[n].toJSON()]))),
       voices: this.voices.map((v) => ({
-        edo: v.edo, transposeV: v.transposeV, source: v.source, ratio: v.ratio, perturb: v.perturb,
+        word: v.word, edo: v.edo, transposeV: v.transposeV, source: v.source, ratio: v.ratio, perturb: v.perturb,
         fb: v.fb, lr: v.lr, modSrc: v.modSrc, modDest: v.modDest, modDepth: v.modDepth,
         memA: Array.from(v.memA), memB: Array.from(v.memB), q: v.q, idealDac: v.idealDac, toleranceOn: v.toleranceOn,
       })),
@@ -265,7 +265,7 @@ export class Orchestra {
     if (j.voices) j.voices.forEach((vj, v) => {
       if (!vj) return;
       const voice = this.voices[v];
-      for (const k of ['edo', 'transposeV', 'source', 'ratio', 'perturb', 'fb', 'lr', 'modSrc', 'modDest', 'modDepth', 'q', 'idealDac', 'toleranceOn']) {
+      for (const k of ['word', 'edo', 'transposeV', 'source', 'ratio', 'perturb', 'fb', 'lr', 'modSrc', 'modDest', 'modDepth', 'q', 'idealDac', 'toleranceOn']) {
         if (vj[k] !== undefined) voice[k] = vj[k];
       }
       if (vj.memA) voice.setMemory('A', vj.memA);
