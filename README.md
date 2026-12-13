@@ -19,7 +19,7 @@ npm run dev
 
 Then open the address Vite prints (<http://localhost:5244/>) and press **Power On**. `npm run build` makes a static copy in `dist/` that runs from any web server (`npm run serve` serves it locally).
 
-Play it online at <https://clickysteve.github.io/sal-mar-superstar/>. `npm run deploy` builds the app and publishes it there: it pushes the contents of `dist/` to the `gh-pages` branch, which GitHub Pages serves.
+Play it online at <https://clickysteve.github.io/sal-mar-superstar/>. Every push to `main` rebuilds it and publishes it there (`.github/workflows/pages.yml`).
 
 It looks and behaves like the other Slop Factory instruments (EMMM's 1-bit windows, menus, palettes and keys); `docs/08-slop-factory-integration.md` describes what that involved.
 
