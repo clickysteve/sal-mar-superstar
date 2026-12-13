@@ -1,6 +1,7 @@
 import { Machine } from './machine.js';
 import { MODE_WINDOW, MODE_INHIBIT, MODE_NOISE, MODE_BOTH, DEST_PITCH, DEST_MIXER, DEST_AMP, DEST_FILTER } from './voice.js';
 import { RIGHT, LEFT, HOLD } from './fsr.js';
+import { PIECES } from './pieces.js';
 
 // Demo patches. Each is built by code against a freshly reset machine, so a
 // preset is just "seed + a sequence of panel operations", like a performer's
@@ -23,7 +24,7 @@ function lane(L, opts) {
   if (opts.mem && opts.live === undefined) L.live = false;
 }
 
-export const PRESETS = [
+export const DEMOS = [
   {
     id: 'construction',
     name: 'Construction',
@@ -302,6 +303,9 @@ export const PRESETS = [
     },
   },
 ];
+
+// Demonstrations keep their places (PRESETS[0] is Construction); the menus list pieces first.
+export const PRESETS = [...DEMOS, ...PIECES];
 
 export function buildPreset(id, sr = 48000) {
   const p = PRESETS.find((x) => x.id === id);

@@ -1,5 +1,6 @@
 // Audio regression: every demo patch must render bit-for-bit as it did before the Slop Factory
 // integration (reference recorded by `node tools/golden.mjs --write` on the pre-integration engine).
+// The pieces were added later; their references were recorded when they were written.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PRESETS } from '../web/engine/presets.js';
